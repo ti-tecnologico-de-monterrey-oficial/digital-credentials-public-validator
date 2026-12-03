@@ -2,7 +2,7 @@
 
 Este repositorio parte de
 [1EdTech/digital-credentials-public-validator](https://github.com/1EdTech/digital-credentials-public-validator)
-(versión 1.14.1, commit `cee66b0`), el validador de Open Badges 3.0 que 1EdTech publica en
+(versión 1.14.2, commit `e3cc291`), el validador de Open Badges 3.0 que 1EdTech publica en
 https://vc.1ed.tech (licencia Apache 2.0, en `LICENSE`). Los cambios del Tec se hacen aquí. Para
 traer una versión nueva de 1EdTech se crea una rama desde su `main`, se aplican encima los cambios
 del Tec y se abre un pull request; esta descripción dice en qué versión se basa.

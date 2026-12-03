@@ -1,0 +1,27 @@
+
+name: PR Approval
+
+on:
+  pull_request:
+    types: [opened]
+    branches: [develop, release]
+
+jobs:
+  build:
+    name: Auto-Approve-PR
+    if: |
+      github.event.pull_request.user.login == 't-migugonzalez' ||
+      github.event.pull_request.user.login == 'higinioitesm'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          github-token: ${{ secrets.PR_REVIEW_TOKEN_YAZ }}
+          script: |
+            const result = await github.rest.pulls.createReview({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              event: "APPROVE"
+            });
+            console.log('result', result);

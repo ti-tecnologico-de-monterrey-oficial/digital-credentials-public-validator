@@ -1,0 +1,65 @@
+name: CI · Sonar
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: ['**']
+    paths-ignore:
+      - '**/*.md'
+  push:
+    branches: [develop, release, main]
+    paths-ignore:
+      - '**/*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-sonar-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sonar:
+    name: SonarQube
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Clonar el repositorio
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Java
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Compilar y ejecutar pruebas con cobertura
+        run: mvn -B -ntp -Psonar-coverage clean install
+
+      - name: Verificar reportes JaCoCo
+        shell: bash
+        run: |
+          for module in inspector-vc inspector-clr inspector-tcp-vc inspector-trusted; do
+            report="$module/target/site/jacoco/jacoco.xml"
+            echo "Validando $report"
+            test -s "$report" || exit 1
+          done
+
+      - name: SonarQube Scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+        shell: bash
+        run: |
+          : "${SONAR_TOKEN:?Configurar el secret SONAR_TOKEN}"
+          : "${SONAR_PROJECT_KEY:?Configurar la variable SONAR_PROJECT_KEY}"
+          mvn -B -ntp -Psonar-coverage \
+            org.sonarsource.scanner.maven:sonar-maven-plugin:5.2.0.4988:sonar \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.organization=ti-tecnologico-de-monterrey-oficial \
+            "-Dsonar.projectKey=$SONAR_PROJECT_KEY" \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300

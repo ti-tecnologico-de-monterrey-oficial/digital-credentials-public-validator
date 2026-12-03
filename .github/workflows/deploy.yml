@@ -36,7 +36,7 @@ jobs:
       RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Elegir la Container App y el contenedor
         run: |
@@ -48,7 +48,7 @@ jobs:
           [[ -n "$REGISTRY" && -n "$RESOURCE_GROUP" ]] || { echo '::error::Faltan vars.AZURE_CONTAINER_REGISTRY o vars.RESOURCE_GROUP en el environment'; exit 1; }
 
       - name: Azure login
-        uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac # v2
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
@@ -89,6 +89,7 @@ jobs:
             case "$state" in
               Healthy*) exit 0 ;;
               *Failed*|Unhealthy*) exit 1 ;;
+              *) ;; # Provisioning, Activating u otro estado intermedio: seguir esperando
             esac
             sleep 10
           done

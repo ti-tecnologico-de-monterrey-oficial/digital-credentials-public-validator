@@ -137,8 +137,10 @@ public class SimpleDidResolver implements DidResolver {
         }
 
         // read resolveRepresentationResult.getDidDocumentStreamAsString() as JSON Object
-        JsonReader jsonReader = Json.createReader(new StringReader(new String(resolveRepresentationResult.getDidDocumentStream(), StandardCharsets.UTF_8)));
-        JsonObject didDocument = jsonReader.readObject();
+        JsonObject didDocument;
+        try (JsonReader jsonReader = Json.createReader(new StringReader(new String(resolveRepresentationResult.getDidDocumentStream(), StandardCharsets.UTF_8)))) {
+          didDocument = jsonReader.readObject();
+        }
 
         this.extractFromVerificationMethod(did, didDocument, builder);
 

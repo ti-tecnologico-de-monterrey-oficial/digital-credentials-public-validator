@@ -38,6 +38,7 @@ import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
 import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
 import jakarta.json.JsonValue;
 
 /**
@@ -152,7 +153,9 @@ public class ExtensionProbe extends Probe<JsonNode> {
             if (contextNode.isTextual()) {
                 contextArrayBuilder.add(contextNode.asText().strip());
             } else if (contextNode.isObject() && contextNode.hasNonNull("@context")) {
-                contextArrayBuilder.add(Json.createReader(new StringReader(contextNode.get("@context").toString())).readObject());
+                try (JsonReader reader = Json.createReader(new StringReader(contextNode.get("@context").toString()))) {
+                    contextArrayBuilder.add(reader.readObject());
+                }
 
             }
         }

@@ -52,7 +52,7 @@ public class Assertion extends Credential {
         return validationMap.get(assertionType);
     }
 
-	private static final Map<CredentialEnum, SchemaKey> schemas = new ImmutableMap.Builder<CredentialEnum, SchemaKey>()
+	private static final Map<CredentialEnum, SchemaKey> ASSERTION_SCHEMAS = new ImmutableMap.Builder<CredentialEnum, SchemaKey>()
 			.put(Type.Assertion, Catalog.OB_21_ASSERTION_JSON)
 			.build();
 
@@ -62,7 +62,7 @@ public class Assertion extends Credential {
         public Assertion build() {
             // transform key of schemas map to string because the type of the key in the base map is generic
             // and our specific key is an Enum
-            return new Assertion(getResource(), getJsonData(), getJwt(), schemas, ISSUED_ON_PROPERTY_NAME, EXPIRES_AT_PROPERTY_NAME);
+            return new Assertion(getResource(), getJsonData(), getJwt(), ASSERTION_SCHEMAS, ISSUED_ON_PROPERTY_NAME, EXPIRES_AT_PROPERTY_NAME);
         }
     }
 

@@ -48,7 +48,7 @@ public class ValidationImagePropertyProbe extends ValidationPropertyProbe {
             }
 
             // check mime types
-            final Pattern pattern = Pattern.compile("(^data):([^,]{0,}?)?(base64)?,(.*$)");
+            final Pattern pattern = Pattern.compile("(^data):([^,]*?)(base64)?,(.*$)");
             final Matcher matcher = pattern.matcher(url);
             if (matcher.matches()) {
                 MimeType mimeType = new MimeType(matcher.toMatchResult().group(2));

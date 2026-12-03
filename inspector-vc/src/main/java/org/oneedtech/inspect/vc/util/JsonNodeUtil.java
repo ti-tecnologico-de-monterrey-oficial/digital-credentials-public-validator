@@ -47,8 +47,12 @@ public class JsonNodeUtil {
 		}
 	}
 
+	/**
+	 * Returns the node as a list: the elements of an array, or the node itself. A missing node
+	 * gives an empty list, so callers can iterate without checking for null.
+	 */
 	public static List<JsonNode> asNodeList(JsonNode node) {
-		if(node == null) return null;
+		if(node == null) return List.of();
 		if(!(node instanceof ArrayNode)) {
 			return List.of(node);
 		} else {

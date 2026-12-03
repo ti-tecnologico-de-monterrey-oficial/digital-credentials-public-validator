@@ -10,7 +10,7 @@ import org.oneedtech.inspect.util.resource.Resource;
 import org.oneedtech.inspect.vc.VerifiableCredential;
 
 public class TCPCredential extends VerifiableCredential {
-  private static final Map<CredentialEnum, SchemaKey> schemas =
+  private static final Map<CredentialEnum, SchemaKey> TCP_SCHEMAS =
       Map.of(TcpVc, TCPCatalog.TCP_VC_JSON);
 
   protected TCPCredential(
@@ -27,7 +27,7 @@ public class TCPCredential extends VerifiableCredential {
     public TCPCredential build() {
       VCVersion version = VCVersion.of(getJsonData().get("@context"));
 
-      return new TCPCredential(getResource(), getJsonData(), getJwt(), schemas, version);
+      return new TCPCredential(getResource(), getJsonData(), getJwt(), TCP_SCHEMAS, version);
     }
   }
 }

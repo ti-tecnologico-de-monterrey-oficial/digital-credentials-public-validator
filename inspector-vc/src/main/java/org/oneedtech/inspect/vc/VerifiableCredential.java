@@ -256,6 +256,10 @@ public class VerifiableCredential extends Credential {
     }
 
     public static VCVersion of(JsonNode context) {
+      // Without @context the credential cannot be parsed; CredentialParseProbe reports it as fatal.
+      if (context == null) {
+        throw new IllegalArgumentException("The credential has no @context");
+      }
       if (JsonNodeUtil.asNodeList(context).stream()
           .anyMatch(
               node -> node.isTextual() && node.asText().equals(JSONLD_CONTEXT_W3C_CREDENTIALS_V2)))

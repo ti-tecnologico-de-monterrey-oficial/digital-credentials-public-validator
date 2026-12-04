@@ -106,7 +106,7 @@ public class ExtensionProbe extends Probe<JsonNode> {
 
 	private boolean isLdTermInList(JsonNode termNode, JsonLdOptions options) throws JsonLdError {
 		JsonDocument jsonDocument = JsonDocument.of(Json.createObjectBuilder()
-			.add("@context", CONTEXT_URI_STRING)
+			.add(CONTEXT_KEY, CONTEXT_URI_STRING)
 			.add("_:term", Json.createObjectBuilder()
 				.add("@type", termNode.asText().strip()))
 			.add("_:list", Json.createObjectBuilder()
@@ -152,8 +152,8 @@ public class ExtensionProbe extends Probe<JsonNode> {
         for (JsonNode contextNode : contexts) {
             if (contextNode.isTextual()) {
                 contextArrayBuilder.add(contextNode.asText().strip());
-            } else if (contextNode.isObject() && contextNode.hasNonNull("@context")) {
-                try (JsonReader reader = Json.createReader(new StringReader(contextNode.get("@context").toString()))) {
+            } else if (contextNode.isObject() && contextNode.hasNonNull(CONTEXT_KEY)) {
+                try (JsonReader reader = Json.createReader(new StringReader(contextNode.get(CONTEXT_KEY).toString()))) {
                     contextArrayBuilder.add(reader.readObject());
                 }
 
@@ -161,7 +161,7 @@ public class ExtensionProbe extends Probe<JsonNode> {
         }
 
         JsonDocument contextsDocument = JsonDocument.of(Json.createObjectBuilder()
-            .add("@context", contextArrayBuilder.build())
+            .add(CONTEXT_KEY, contextArrayBuilder.build())
             .build());
         return contextsDocument;
     }
@@ -169,4 +169,5 @@ public class ExtensionProbe extends Probe<JsonNode> {
 	public static final String ID = ExtensionProbe.class.getSimpleName();
 	public static final String TITLE = "Extensions validation";
 	private static final String CONTEXT_URI_STRING = "https://w3id.org/openbadges/v2";
+	private static final String CONTEXT_KEY = "@context";
 }

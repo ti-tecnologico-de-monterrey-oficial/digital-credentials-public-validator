@@ -25,7 +25,7 @@ public class COSERSAKey extends COSEKey {
     private void validateRsaParameter(CBORPair pair) {
         CBORItem label = pair.getKey();
         if (label instanceof CBORInteger) {
-            this.validateKnownRsaParameter((Integer)((CBORInteger)label).getValue(), pair.getValue());
+            this.validateKnownRsaParameter(((CBORInteger)label).getValue(), pair.getValue());
         }
     }
 

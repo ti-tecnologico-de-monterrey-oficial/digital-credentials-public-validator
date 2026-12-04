@@ -33,6 +33,7 @@ public class JsonNodeUtil {
 	}
 
 	public static List<String> asStringList(JsonNode node) {
+		if(node == null) return List.of();
 		if(!(node instanceof ArrayNode)) {
 			if (node.isObject()) {
 				return List.of();

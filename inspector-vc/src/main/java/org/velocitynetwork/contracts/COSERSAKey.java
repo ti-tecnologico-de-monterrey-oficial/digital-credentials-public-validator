@@ -13,23 +13,23 @@ public class COSERSAKey extends COSEKey {
 
     public COSERSAKey(List<? extends CBORPair> pairs) {
         super(pairs);
-        this.validateParameters(pairs);
+        this.validateRsaParameters(pairs);
     }
 
-    private void validateParameters(List<? extends CBORPair> pairs) {
+    private void validateRsaParameters(List<? extends CBORPair> pairs) {
         for(CBORPair pair : pairs) {
-            this.validateParameter(pair);
+            this.validateRsaParameter(pair);
         }
     }
 
-    private void validateParameter(CBORPair pair) {
+    private void validateRsaParameter(CBORPair pair) {
         CBORItem label = pair.getKey();
-        if (label instanceof CBORInteger) {
-            this.validateKnownParameter((Integer)((CBORInteger)label).getValue(), pair.getValue());
+        if (label instanceof CBORInteger integerLabel) {
+            this.validateKnownRsaParameter(integerLabel.getValue(), pair.getValue());
         }
     }
 
-    private void validateKnownParameter(int label, CBORItem value) {
+    private void validateKnownRsaParameter(int label, CBORItem value) {
         switch (label) {
             case -1:
                 this.n = validateN(value);

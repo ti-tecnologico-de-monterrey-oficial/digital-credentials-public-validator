@@ -13,13 +13,13 @@ public class AesGcmEncryptor {
     private static final int TAG_LENGTH_BIT = 128;
     private static final int KEY_LENGTH_BIT = 256;
     private static final int PBKDF2_ITERATIONS = 2145;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public static byte[] encrypt(byte[] buffer, String secret) throws Exception {
         byte[] salt = new byte[SALT_LENGTH];
         byte[] iv = new byte[IV_LENGTH];
-        SecureRandom random = new SecureRandom();
-        random.nextBytes(salt);
-        random.nextBytes(iv);
+        RANDOM.nextBytes(salt);
+        RANDOM.nextBytes(iv);
 
         SecretKey key = deriveKey(secret, salt);
 

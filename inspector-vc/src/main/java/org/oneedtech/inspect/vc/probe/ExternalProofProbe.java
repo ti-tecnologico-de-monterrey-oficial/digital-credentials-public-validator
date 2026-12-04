@@ -71,11 +71,10 @@ public class ExternalProofProbe extends Probe<VerifiableCredential> {
 	}
 
 	private void verifySignature(VerifiableCredential crd, RunContext ctx) throws Exception {
-		checkTrue(crd.getJwt().isPresent(), "no jwt supplied");
-		checkTrue(crd.getJwt().get().length() > 0, "no jwt supplied");
+		String jwt = crd.getJwt().orElse("");
+		checkTrue(!jwt.isEmpty(), "no jwt supplied");
 
 		DecodedJWT decodedJwt = null;
-		String jwt = crd.getJwt().get();
 
 		List<String> parts = Splitter.on('.').splitToList(jwt);
 		if(parts.size() != 3) throw new IllegalArgumentException("invalid jwt");
@@ -191,17 +190,14 @@ public class ExternalProofProbe extends Probe<VerifiableCredential> {
 			DidResolution didResolution = didResolver.resolve(kidUri, new CachingDocumentLoader()); // Not using the default document loader options
 			responseString = didResolution.getPublicKeyJwk();
 		} else {
-			CloseableHttpClient client = HttpClients.createDefault();
 			HttpGet httpGet = new HttpGet(fetchUrl);
-
-			CloseableHttpResponse response = client.execute(httpGet);
-
-			if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-				HttpEntity entity = response.getEntity();
-				responseString = EntityUtils.toString(entity, "UTF-8");
+			try (CloseableHttpClient client = HttpClients.createDefault();
+					CloseableHttpResponse response = client.execute(httpGet)) {
+				if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+					HttpEntity entity = response.getEntity();
+					responseString = EntityUtils.toString(entity, "UTF-8");
+				}
 			}
-
-			client.close();
 		}
 		return responseString;
     }

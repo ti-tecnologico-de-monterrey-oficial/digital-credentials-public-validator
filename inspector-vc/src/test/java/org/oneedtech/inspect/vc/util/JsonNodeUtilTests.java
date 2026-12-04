@@ -39,5 +39,16 @@ public class JsonNodeUtilTests {
 					
 		});
 	}
-	
+
+	@Test
+	void testMissingNodeGivesEmptyList() {
+		Assertions.assertEquals(List.of(), JsonNodeUtil.asNodeList(null));
+	}
+
+	@Test
+	void testSingleNodeAndArrayAsNodeList() throws Exception {
+		Assertions.assertEquals(1, JsonNodeUtil.asNodeList(mapper.readTree("{\"a\":1}")).size());
+		Assertions.assertEquals(3, JsonNodeUtil.asNodeList(mapper.readTree("[1,2,3]")).size());
+	}
+
 }

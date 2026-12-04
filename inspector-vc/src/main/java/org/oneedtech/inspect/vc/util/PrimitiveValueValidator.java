@@ -201,7 +201,7 @@ public class PrimitiveValueValidator {
         try {
             testUri = new URI("http://" + value.asText() + "/test");
             String host = testUri.getHost();
-            if (host == null || !host.matches("(?=^.{4,253}$)(^((?!-)[a-zA-Z0-9-]{0,62}[a-zA-Z0-9]\\.)+[a-zA-Z]{2,63}$)")) {
+            if (host == null || !host.matches("(?=^.{4,253}$)(^((?!-)[a-zA-Z0-9-]{0,62}[a-zA-Z0-9]\\.)++[a-zA-Z]{2,63}$)")) {
                 return false;
             }
             return testUri.getScheme().equals("http") && host.equals(value.asText()) && testUri.getPath().equals("/test") && testUri.getQuery() == null;

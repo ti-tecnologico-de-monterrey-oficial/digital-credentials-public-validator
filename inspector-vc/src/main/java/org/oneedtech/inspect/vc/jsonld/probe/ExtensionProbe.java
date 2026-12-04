@@ -160,10 +160,9 @@ public class ExtensionProbe extends Probe<JsonNode> {
             }
         }
 
-        JsonDocument contextsDocument = JsonDocument.of(Json.createObjectBuilder()
+        return JsonDocument.of(Json.createObjectBuilder()
             .add(CONTEXT_KEY, contextArrayBuilder.build())
             .build());
-        return contextsDocument;
     }
 
 	public static final String ID = ExtensionProbe.class.getSimpleName();

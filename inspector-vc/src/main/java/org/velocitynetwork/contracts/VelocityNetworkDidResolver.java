@@ -72,8 +72,8 @@ public class VelocityNetworkDidResolver {
 
     public JsonObject resolveDid(String didUrl) throws Exception {
         try {
-            String[] didParts = didUrl.split("#");
-            String did = didParts[0];
+            int fragmentStart = didUrl.indexOf('#');
+            String did = fragmentStart < 0 ? didUrl : didUrl.substring(0, fragmentStart);
             List<Tuple<VelocityNetworkMetadataRegistry.CredentialIdentifier, String>> parsedDid = parseVelocityV2Did(did);
             List<VelocityNetworkMetadataRegistry.CredentialMetadata> metadataEntries = this.metadataRegistryContractFacade.getPaidEntries(parsedDid.stream().map(tuple -> tuple.t1).toList(), randomUUID().toString(), burnerDid, burnerDid);
 

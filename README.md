@@ -1,5 +1,18 @@
 # Public Validator for Open Badges
 
+# [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-black.svg)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=alert_status&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=code_smells&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=ncloc&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=duplicated_lines_density&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=sqale_rating&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=reliability_rating&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=vulnerabilities&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=security_rating&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=bugs&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&metric=coverage&branch=develop&token=TOKEN_BADGES)](https://sonarcloud.io/summary/new_code?id=ti-tecnologico-de-monterrey-oficial_digital-credentials-public-validator&branch=develop)
+
 > ## Live Server
 > A deployment of this project is available at https://vc.1ed.tech.
 > verifybadge.org is not owned or maintained by 1EdTech.

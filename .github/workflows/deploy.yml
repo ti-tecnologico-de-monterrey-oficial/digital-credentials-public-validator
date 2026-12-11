@@ -63,10 +63,14 @@ jobs:
       # az containerapp update agrega un contenedor nuevo, sin variables ni sondas,
       # si el nombre no existe: el sidecar se crea una vez con su configuración
       # completa y este workflow solo cambia su imagen.
+      # La lectura va aparte de jq: en una tubería, un fallo de az (permisos o
+      # nombre equivocado) llegaría a jq como entrada vacía y se reportaría como
+      # sidecar inexistente.
       - name: Comprobar que el sidecar ya existe
         run: |
-          existe=$(az containerapp show --name "$ACA_NAME" --resource-group "$RESOURCE_GROUP" --output json \
-            | jq --arg nombre "$CONTAINER_NAME" '[.properties.template.containers[] | select(.name == $nombre)] | length')
+          app=$(az containerapp show --name "$ACA_NAME" --resource-group "$RESOURCE_GROUP" --output json) \
+            || { echo "::error::No se pudo leer $ACA_NAME en $RESOURCE_GROUP; revisa que secrets.AZURE_CREDENTIALS del environment $TARGET tenga acceso a ese grupo de recursos"; exit 1; }
+          existe=$(jq --arg nombre "$CONTAINER_NAME" '[.properties.template.containers[] | select(.name == $nombre)] | length' <<< "$app")
           [[ "$existe" == "1" ]] || { echo "::error::$ACA_NAME no tiene el contenedor $CONTAINER_NAME; créalo primero con su configuración completa"; exit 1; }
 
       - name: Actualizar solo el contenedor del sidecar

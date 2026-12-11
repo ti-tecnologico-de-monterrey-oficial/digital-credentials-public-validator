@@ -190,28 +190,30 @@ de Velocity y los demás métodos van al resolvedor universal `dev.uniresolver.i
 
 ## Despliegue
 
-Corre como sidecar de `dcc-services` en devl y pprd:
+Corre como sidecar de `dcc-services` en devl, pprd y prod (previa creación del contenedor):
 
 | Ambiente | Container App | Contenedor | Puerto |
 |---|---|---|---|
 | devl | `dcc-services-devl` | `dcc-1edtech-devl` | 3002 |
 | pprd | `dcc-services-pprd` | `dcc-1edtech-pprd` | 3002 |
+| prod | `dcc-services-prod` | `dcc-1edtech-prod` | 3002 |
 
 Cada sidecar tiene 0.5 vCPU y 1 GiB, sondas HTTP a `/actuator/health` y
 `STATUS_LIST_URL_REWRITES=https://<fqdn de dcc-services>/status-credential/|http://127.0.0.1:3000/status-credential/`.
 `dcc-services` lo usa con `ONEEDTECH_URL=http://127.0.0.1:3002`, que es obligatoria: es su único
 verificador (`1edtech`) y sin esa variable no arranca. La imagen es
-`azrdevlcredentials.azurecr.io/dcc-1edtech:<sha del commit>` y sirve para ambos ambientes.
+`azrdevlcredentials.azurecr.io/dcc-1edtech:<sha del commit>` en devl/pprd y
+`azrdevlcredentialsprod.azurecr.io/dcc-1edtech:<sha del commit>` en prod.
 
 Workflows:
 
-- `.github/workflows/ci.yml`: en cada pull request hacia `develop`, `release` y `main` corre las
+- `.github/workflows/ci.yml`: en cada pull request y en cada push a `develop`, `release` y `main` corre las
   pruebas, construye la imagen, la prueba con una credencial y la revisa con Trivy.
 - `.github/workflows/deploy.yml`: al llegar a `develop` construye la imagen `dcc-1edtech:<sha>`
   en ACR, comprueba que el contenedor `dcc-1edtech-devl` ya existe, actualiza solo ese contenedor
-  y espera a que la revisión quede sana; al llegar a `release`, lo mismo con `dcc-1edtech-pprd`.
-  Un cambio que solo toca archivos `*.md` no despliega. Producción todavía no tiene el sidecar
-  (ver «Producción»).
+  y espera a que la revisión quede sana; al llegar a `release`, lo mismo con `dcc-1edtech-pprd`;
+  al llegar a `main`, con `dcc-1edtech-prod`. Un cambio que solo toca archivos `*.md` no despliega.
+  El primer despliegue requiere crear el sidecar (ver «Producción»).
   - Los cambios entran por pull request a `develop`; después se pasan de `develop` a `release` y
     de `release` a `main`.
   - El lanzamiento a mano (`workflow_dispatch`) solo aparece cuando el workflow ya está en `main`,
@@ -219,9 +221,11 @@ Workflows:
   - El sidecar se crea una sola vez a mano, con la configuración de la tabla de arriba: si no
     existe, el workflow falla en lugar de crearlo sin variables ni sondas.
 
-El despliegue necesita en cada environment de GitHub (`Dev`, `Pprd`) las mismas variables que
+El despliegue necesita en cada environment de GitHub (`Dev`, `Pprd`, `Prod`) las mismas variables que
 tec-credentials: `vars.AZURE_CONTAINER_REGISTRY` (`azrdevlcredentials`), `vars.RESOURCE_GROUP`
-(`RG_Servicios_TecCredentials_Devl`, también para pprd) y `secrets.AZURE_CREDENTIALS`. Crear los
+(`RG_Servicios_TecCredentials_Devl`, también para pprd) y `secrets.AZURE_CREDENTIALS`.
+En `Prod`, usar `azrdevlcredentialsprod` y `RG_Servicios_TecCredentials_Prod`; el workflow solo
+permite desplegar a `Prod` desde `main`. Crear los
 environments requiere ser administrador del repositorio. Como `dcc-services` se despliega desde tec-credentials, sus
 workflows no comparten grupo de concurrencia con este: si los dos actualizan la misma Container
 App al mismo tiempo, uno puede fallar y hay que relanzarlo.
@@ -244,6 +248,9 @@ grupo `RG_Servicios_TecCredentials_Prod`:
    `dcc-services-prod`, para que la revisión nueva arranque con el sidecar listo.
 4. Comprobar que la revisión queda sana y que `GET /verifier/providers` de `dcc-services-prod`
    responde solo `1edtech`.
+
+Una vez creado el sidecar, los siguientes push a `main` y los lanzamientos manuales a `Prod`
+actualizan exclusivamente la imagen del contenedor `dcc-1edtech-prod`.
 
 Después se pueden quitar de `dcc-services-prod` las variables de los verificadores que ya no se
 usan (`URL_VERIFIERPLUS`, `IS_VERIFIERPLUS`, `IS_VERIFY_AZ`, `DEFAULT_VERIFIER`, `DAPR_*_VERIFIER`); el servicio

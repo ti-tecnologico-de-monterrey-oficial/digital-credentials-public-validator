@@ -10,28 +10,29 @@ on:
         options:
           - Dev
           - Pprd
+          - Prod
 
   push:
-    branches: [develop, release]
+    branches: [develop, release, main]
     paths-ignore:
       - '**/*.md'
 
 permissions:
   contents: read
 
-# Cada environment de GitHub (Dev, Pprd) define vars.AZURE_CONTAINER_REGISTRY,
+# Cada environment de GitHub (Dev, Pprd, Prod) define vars.AZURE_CONTAINER_REGISTRY,
 # vars.RESOURCE_GROUP y secrets.AZURE_CREDENTIALS, como en tec-credentials.
 jobs:
   deploy:
-    name: Deploy ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
+    name: Deploy ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/main' && 'Prod' || github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
     runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/main' && 'Prod' || github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
     timeout-minutes: 40
     concurrency:
-      group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
+      group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/main' && 'Prod' || github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
       cancel-in-progress: false
     env:
-      TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
+      TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_environment || (github.ref == 'refs/heads/main' && 'Prod' || github.ref == 'refs/heads/release' && 'Pprd' || 'Dev') }}
       REGISTRY: ${{ vars.AZURE_CONTAINER_REGISTRY }}
       RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
 
@@ -40,9 +41,14 @@ jobs:
 
       - name: Elegir la Container App y el contenedor
         run: |
+          if [[ "$TARGET" == "Prod" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo '::error::Prod solo se puede desplegar desde main'
+            exit 1
+          fi
           case "$TARGET" in
             Dev) echo "ACA_NAME=dcc-services-devl" >> "$GITHUB_ENV"; echo "CONTAINER_NAME=dcc-1edtech-devl" >> "$GITHUB_ENV" ;;
             Pprd) echo "ACA_NAME=dcc-services-pprd" >> "$GITHUB_ENV"; echo "CONTAINER_NAME=dcc-1edtech-pprd" >> "$GITHUB_ENV" ;;
+            Prod) echo "ACA_NAME=dcc-services-prod" >> "$GITHUB_ENV"; echo "CONTAINER_NAME=dcc-1edtech-prod" >> "$GITHUB_ENV" ;;
             *) echo "::error::Ambiente desconocido: $TARGET"; exit 1 ;;
           esac
           [[ -n "$REGISTRY" && -n "$RESOURCE_GROUP" ]] || { echo '::error::Faltan vars.AZURE_CONTAINER_REGISTRY o vars.RESOURCE_GROUP en el environment'; exit 1; }
@@ -52,14 +58,6 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Construir y publicar la imagen en ACR
-        run: |
-          az acr build \
-            --registry "$REGISTRY" \
-            --resource-group "$RESOURCE_GROUP" \
-            --image "dcc-1edtech:${GITHUB_SHA}" \
-            --file Dockerfile .
-
       # az containerapp update agrega un contenedor nuevo, sin variables ni sondas,
       # si el nombre no existe: el sidecar se crea una vez con su configuración
       # completa y este workflow solo cambia su imagen.
@@ -68,6 +66,14 @@ jobs:
           existe=$(az containerapp show --name "$ACA_NAME" --resource-group "$RESOURCE_GROUP" --output json \
             | jq --arg nombre "$CONTAINER_NAME" '[.properties.template.containers[] | select(.name == $nombre)] | length')
           [[ "$existe" == "1" ]] || { echo "::error::$ACA_NAME no tiene el contenedor $CONTAINER_NAME; créalo primero con su configuración completa"; exit 1; }
+
+      - name: Construir y publicar la imagen en ACR
+        run: |
+          az acr build \
+            --registry "$REGISTRY" \
+            --resource-group "$RESOURCE_GROUP" \
+            --image "dcc-1edtech:${GITHUB_SHA}" \
+            --file Dockerfile .
 
       - name: Actualizar solo el contenedor del sidecar
         run: |

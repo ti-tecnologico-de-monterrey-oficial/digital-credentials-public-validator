@@ -3,9 +3,7 @@ name: 1EdTech Validator Validation
 on:
   pull_request:
     branches:
-      - develop
-      - release
-      - main
+      - '**'
     paths-ignore:
       - '**/*.md'
   workflow_dispatch:
